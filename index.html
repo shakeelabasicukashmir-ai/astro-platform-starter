@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AAZELITE Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8}
+header{background:#0f172a;color:#fff;padding:15px;text-align:center}
+.logo{font-size:26px;font-weight:bold;color:#22d3ee}
+.container{padding:20px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#fff;padding:15px;border-radius:8px}
+button{background:#0f172a;color:#fff;border:none;padding:10px;width:100%;cursor:pointer}
+button:hover{background:#22d3ee;color:#000}
+.cart{position:fixed;bottom:20px;right:20px;background:#22d3ee;padding:15px;border-radius:50%}
+input{width:100%;padding:8px;margin-bottom:10px}
+footer{text-align:center;padding:10px;color:#666}
+.hidden{display:none}
+.admin{margin-top:40px;background:#fff;padding:20px;border-radius:8px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">AAZELITE</div>
+<div>Everything You Need, One Store</div>
+</header>
+
+<div class="container">
+
+<h2>Products</h2>
+<div class="products" id="products"></div>
+
+<!-- ADMIN LOGIN -->
+<div class="admin" id="loginBox">
+<h3>Admin Login</h3>
+<input id="adminId" placeholder="Admin ID">
+<input id="adminPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin hidden" id="adminPanel">
+<h3>Admin Panel</h3>
+<input id="pname" placeholder="Product Name">
+<input id="pprice" placeholder="Price">
+<button onclick="addProduct()">Add Product</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<div class="cart" onclick="checkout()">🛒</div>
+
+<footer>
+📧 aazelitestore@gmail.com <br>
+💬 WhatsApp Orders: 9697170622
+</footer>
+
+<script>
+/* CHANGE ADMIN ID & PASSWORD HERE */
+const ADMIN_ID="aazelite";
+const ADMIN_PASS="admin123";
+
+/* PRODUCTS */
+let products = JSON.parse(localStorage.getItem("products")) || [
+{name:"Smart Watch",price:1999},
+{name:"Shoes",price:2499},
+{name:"Wireless Earbuds",price:1499}
+];
+
+let cart=[];
+
+/* RENDER PRODUCTS */
+function render(){
+let html="";
+products.forEach((p,i)=>{
+html+=`
+<div class="card">
+<h4>${p.name}</h4>
+<p>₹${p.price}</p>
+<button onclick="addToCart(${i})">Add to Cart</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+localStorage.setItem("products",JSON.stringify(products));
+}
+render();
+
+/* CART */
+function addToCart(i){
+cart.push(products[i]);
+alert("Added to cart");
+}
+
+/* CHECKOUT */
+function checkout(){
+let total=cart.reduce((s,i)=>s+Number(i.price),0);
+let msg="AAZELITE ORDER%0A";
+cart.forEach(i=>msg+=`${i.name} - ₹${i.price}%0A`);
+msg+=`Total: ₹${total}`;
+
+window.open(`https://wa.me/919697170622?text=${msg}`);
+window.open(`upi://pay?pa=sofiabdaal@fam&pn=AAZELITE&am=${total}`);
+}
+
+/* ADMIN LOGIN */
+function login(){
+if(adminId.value===ADMIN_ID && adminPass.value===ADMIN_PASS){
+loginBox.classList.add("hidden");
+adminPanel.classList.remove("hidden");
+}else{
+alert("Wrong ID or Password");
+}
+}
+
+function logout(){
+adminPanel.classList.add("hidden");
+loginBox.classList.remove("hidden");
+}
+
+/* ADD PRODUCT */
+function addProduct(){
+products.push({name:pname.value,price:pprice.value});
+render();
+}
+
+/* Razorpay Ready */
+function razorpayPay(amount){
+var options={
+"key":"RAZORPAY_KEY_ID",
+"amount":amount*100,
+"currency":"INR",
+"name":"AAZELITE",
+"handler":function(){
+alert("Payment Successful");
+}
+};
+new Razorpay(options).open();
+}
+</script>
+
+</body>
+</html>
